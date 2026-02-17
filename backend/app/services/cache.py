@@ -10,10 +10,11 @@ async def get_revenue_summary(property_id: str, tenant_id: str) -> Dict[str, Any
     """
     Fetches revenue summary, utilizing caching to improve performance.
     """
-    cache_key = f"revenue:{property_id}"
+    cache_key = f"revenue:{property_id}:{tenant_id}"
     
     # Try to get from cache
     cached = await redis_client.get(cache_key)
+
     if cached:
         return json.loads(cached)
     
@@ -22,7 +23,7 @@ async def get_revenue_summary(property_id: str, tenant_id: str) -> Dict[str, Any
     
     # Calculate revenue
     result = await calculate_total_revenue(property_id, tenant_id)
-    
+
     # Cache the result for 5 minutes
     await redis_client.setex(cache_key, 300, json.dumps(result))
     
